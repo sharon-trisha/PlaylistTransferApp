@@ -1,0 +1,8 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/.vs/PlaylistTransferApp
+/PlaylistTransferApp/appsettings.Development.json
+/PlaylistTransferApp/bin/Debug/net8.0
+/PlaylistTransferApp/obj
