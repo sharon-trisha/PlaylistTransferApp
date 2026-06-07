@@ -14,6 +14,7 @@ namespace PlaylistTransferApp
             builder.Services.AddControllers();
             builder.Services.AddHttpClient<ISpotifyService, SpotifyService>();
             builder.Services.AddHttpClient<IYoutubeService,YoutubeService>();
+            builder.Services.AddScoped<ITransferService, TransferService>();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
