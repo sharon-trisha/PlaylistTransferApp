@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Net.Http;
 
 namespace PlaylistTransferApp.Controllers
 {
@@ -93,6 +94,52 @@ namespace PlaylistTransferApp.Controllers
 
             var response = await httpClient.GetAsync(
                 "https://api.spotify.com/v1/me/playlists");
+
+            var result = await response.Content.ReadAsStringAsync();
+
+            return Ok(result);
+        }
+
+        [HttpGet("google/login")]
+        public IActionResult GoogleLogin()
+        {
+            var clientId = _configuration["Google:ClientId"];
+
+            var redirectUri =
+                "http://127.0.0.1:7279/api/auth/google/callback";
+
+            var scopes =
+                "https://www.googleapis.com/auth/youtube";
+
+            var authUrl =
+                $"https://accounts.google.com/o/oauth2/v2/auth" +
+                $"?client_id={clientId}" +
+                $"&redirect_uri={Uri.EscapeDataString(redirectUri)}" +
+                $"&response_type=code" +
+                $"&scope={Uri.EscapeDataString(scopes)}" +
+                $"&access_type=offline";
+
+            return Redirect(authUrl);
+        }
+        [HttpGet("google/callback")]
+        public async Task<IActionResult> GoogleCallback(string code)
+        {
+            var httpClient = new HttpClient();
+
+            var values = new Dictionary<string, string>
+            {
+                { "client_id", _configuration["Google:ClientId"] },
+                { "client_secret", _configuration["Google:ClientSecret"] },
+                { "code", code },
+                { "grant_type", "authorization_code" },
+                { "redirect_uri", "http://127.0.0.1:7279/api/auth/google/callback" }
+            };
+
+            var content = new FormUrlEncodedContent(values);
+
+            var response = await httpClient.PostAsync(
+                "https://oauth2.googleapis.com/token",
+                content);
 
             var result = await response.Content.ReadAsStringAsync();
 
