@@ -20,14 +20,18 @@ namespace PlaylistTransferApp.Services
             var youtubePlaylist = await _youtubeService.CreatePlaylist(
                 transferPlaylistRequest.PlaylistName, 
                 transferPlaylistRequest.YouTubeAccessToken);
-
-            foreach(var track in tracks)
+            var addedVideos = new HashSet<string>();
+            foreach (var track in tracks)
             {
                 var searchQuery = $"{track.SongName} {track.ArtistName}";
                 var videoId = await _youtubeService.SearchVideo(searchQuery, transferPlaylistRequest.YouTubeAccessToken);
-
-                var res = await _youtubeService.AddVideoToPlaylist(youtubePlaylist.id, videoId, transferPlaylistRequest.YouTubeAccessToken);
+                if (addedVideos.Contains(videoId))
+                    continue;
                 
+                var res = await _youtubeService.AddVideoToPlaylist(youtubePlaylist.id, videoId, transferPlaylistRequest.YouTubeAccessToken);
+
+                addedVideos.Add(videoId);
+                await Task.Delay(500);
             }
         }
     }
